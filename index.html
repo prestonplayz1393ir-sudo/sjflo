@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anime RPG Dragon Fight</title>
+  <style>
+    /* Basic styling for game area */
+    body, html { margin: 0; padding: 0; overflow: hidden; }
+    #gameArea { position: relative; width: 100vw; height: 100vh; background: url('background_image_url') no-repeat center center fixed; background-size: cover; }
+    #player, #dragon { position: absolute; width: 100px; height: 100px; }
+    #player { background: url('player_sprite_url') no-repeat center center; background-size: contain; }
+    #dragon { background: url('dragon_sprite_url') no-repeat center center; background-size: contain; }
+    /* Health bars */
+    #playerHP, #dragonHP { position: absolute; width: 200px; height: 20px; border-radius: 10px; top: 10px; }
+    #playerHP { left: 10px; background-color: green; }
+    #dragonHP { right: 10px; background-color: red; }
+    /* Controls */
+    #controls { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; justify-content: center; }
+    #controls button { width: 60px; height: 60px; margin: 5px; font-size: 24px; border: none; border-radius: 10px; background: #1e90ff; color: white; }
+    #attackBtn { position: absolute; bottom: 100px; left: 50%; transform: translateX(-50%); width: 100px; height: 50px; background: red; color: white; font-weight: bold; border: none; border-radius: 10px; font-size: 18px; }
+  </style>
+</head>
+<body>
+  <div id="gameArea">
+    <div id="player"></div>
+    <div id="dragon"></div>
+    <div id="playerHP"></div>
+    <div id="dragonHP"></div>
+    <button id="attackBtn">ATTACK</button>
+    <div id="controls">
+      <button onclick="move('up')">↑</button>
+      <button onclick="move('left')">←</button>
+      <button onclick="move('down')">↓</button>
+      <button onclick="move('right')">→</button>
+    </div>
+  </div>
+
+  <script>
+    const player = document.getElementById('player');
+    const dragon = document.getElementById('dragon');
+    const playerHPBar = document.getElementById('playerHP');
+    const dragonHPBar = document.getElementById('dragonHP');
+    let playerX = 100, playerY = window.innerHeight * 0.7;
+    let dragonX = window.innerWidth * 0.7, dragonY = window.innerHeight * 0.2;
+    const speed = 15;
+    let playerHP = 100, dragonHP = 100;
+
+    // Update positions and check collision
+    function updatePositions() {
+      player.style.left = playerX + 'px';
+      player.style.top = playerY + 'px';
+      dragon.style.left = dragonX + 'px';
+      dragon.style.top = dragonY + 'px';
+      checkCollision();
+    }
+
+    // Check collision between player and dragon
+    function checkCollision() {
+      const px = playerX + 50;
+      const py = playerY + 50;
+      const dx = dragonX + 50;
+      const dy = dragonY + 50;
+      const distance = Math.sqrt((px - dx) ** 2 + (py - dy) ** 2);
+      if (distance < 100) {
+        // Player takes damage
+        playerHP -= 1;
+        if (playerHP < 0) playerHP = 0;
+        playerHPBar.style.width = playerHP * 2 + 'px';
+      }
+    }
+
+    // Move player based on direction
+    function move(dir) {
+      if (dir === 'up') playerY -= speed;
+      if (dir === 'down') playerY += speed;
+      if (dir === 'left') playerX -= speed;
+      if (dir === 'right') playerX += speed;
+      updatePositions();
+    }
+
+    // Attack button functionality
+    document.getElementById('attackBtn').onclick = () => {
+      const px = playerX + 50;
+      const py = playerY + 50;
+      const dx = dragonX + 50;
+      const dy = dragonY + 50;
+      const distance = Math.sqrt((px - dx) ** 2 + (py - dy) ** 2);
+      if (distance < 150) {
+        dragonHP -= Math.floor(Math.random() * 15 + 5);
+        if (dragonHP < 0) dragonHP = 0;
+        dragonHPBar.style.width = dragonHP * 2 + 'px';
+        if (dragonHP === 0) victory();
+      }
+    };
+
+    // Simple dragon movement
+    setInterval(() => {
+      dragonX += Math.random() * 10 - 5;
+      if (dragonX < 0) dragonX = 0;
+      if (dragonX > window.innerWidth - 150) dragonX = window.innerWidth - 150;
+      updatePositions();
+    }, 500);
+
+    // Victory function
+    function victory() {
+      alert("🎉 You defeated the dragon! 🎉");
+      dragonHP = 100;
+      dragonHPBar.style.width = '200px';
+      playerHP = 100;
+      playerHPBar.style.width = '200px';
+      dragonX = window.innerWidth * 0.7;
+      dragonY = window.innerHeight * 0.2;
+      playerX = 100;
+      playerY = window.innerHeight * 0.7;
+      updatePositions();
+    }
+
+    // Initial position update
+    updatePositions();
+  </script>
+</body>
+</html>
